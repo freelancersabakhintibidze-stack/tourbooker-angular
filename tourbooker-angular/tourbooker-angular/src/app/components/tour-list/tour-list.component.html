@@ -1,0 +1,141 @@
+<div class="tour-list-page">
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Discover Georgia</h1>
+    <p>Embark on an unforgettable adventure through the Caucasus mountains,
+      ancient cities, and the beautiful Black Sea coast.</p>
+  </section>
+
+  <!-- Filters -->
+  <div class="container">
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="search"
+          placeholder="Search destination or tour…"
+          [ngModel]="searchQuery"
+          (ngModelChange)="onSearchChange($event)"
+          class="search-input"
+          aria-label="Search tours"
+        />
+      </div>
+
+      <select
+        [ngModel]="selectedCategory"
+        (ngModelChange)="onCategoryChange($event)"
+        class="filter-select"
+        aria-label="Filter by category"
+      >
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat === 'All' ? 'All Categories' : cat }}</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="selectedSort"
+        (ngModelChange)="onSortChange($event)"
+        class="filter-select"
+        aria-label="Sort tours"
+      >
+        <option value="default">Default Sorting</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+      </select>
+    </div>
+
+    <!-- Grid -->
+    @if (filteredTours$ | async; as tours) {
+      @if (tours.length === 0) {
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+          <h3>No tours found</h3>
+          <p>Try adjusting your filters or search query.</p>
+          <button class="btn btn--primary" (click)="clearFilters()">Clear Filters</button>
+        </div>
+      } @else {
+        <div class="tour-grid">
+          @for (tour of tours; track tour.id) {
+            <div class="tour-card" [ngClass]="{ 'tour-card--booked': tour.availableSpots === 0 }">
+              <a [routerLink]="['/tours', tour.id]" class="card-image-wrap" [attr.aria-label]="'View ' + tour.title">
+                <img [src]="tour.imageUrl" [alt]="tour.title" loading="lazy" class="card-image" />
+                <span class="category-badge">{{ tour.category }}</span>
+                <span class="rating-badge">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"
+                       fill="currentColor" stroke="currentColor" stroke-width="1">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  {{ tour.rating }}
+                </span>
+                @if (tour.availableSpots === 0) {
+                  <div class="fully-booked-overlay">
+                    <span>Fully Booked</span>
+                  </div>
+                }
+              </a>
+
+              <div class="card-body">
+                <div class="card-location">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                       fill="none" stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  {{ tour.destination }}, {{ tour.country }}
+                </div>
+
+                <a [routerLink]="['/tours', tour.id]" class="card-title">{{ tour.title }}</a>
+
+                <div class="card-meta">
+                  <span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    {{ tour.durationDays }} days
+                  </span>
+                  <span [ngClass]="{ 'text-danger': tour.availableSpots === 0 }">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                      <circle cx="9" cy="7" r="4"/>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    {{ tour.availableSpots === 0 ? 'Fully booked' : tour.availableSpots + ' left' }}
+                  </span>
+                </div>
+
+                <div class="card-footer">
+                  <div class="card-price">
+                    <span class="price-from">From </span>
+                    <span class="price-amount">${{ tour.pricePerPerson }}</span>
+                  </div>
+
+                  @if (tour.availableSpots === 0) {
+                    <span class="btn btn--disabled">Book Now</span>
+                  } @else {
+                    <a [routerLink]="['/booking', tour.id]" class="btn btn--primary">Book Now</a>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

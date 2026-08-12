@@ -1,0 +1,178 @@
+@if (tour) {
+  <div class="booking-page">
+    <div class="container">
+      <a [routerLink]="['/tours', tour.id]" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Back to tour details
+      </a>
+
+      <div class="booking-layout">
+        <!-- ── Form ── -->
+        <div class="form-col">
+          <div class="form-card">
+            <h1>Complete Your Booking</h1>
+            <p class="form-subtitle">
+              Fill in your details to reserve your spot on <strong>{{ tour.title }}</strong>.
+            </p>
+
+            @if (spotsError) {
+              <div class="alert alert--danger" role="alert">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                Not enough spots available. Only {{ tour.availableSpots }} spot(s) remaining.
+              </div>
+            }
+
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+              <!-- Passenger info -->
+              <fieldset>
+                <legend>Passenger Information</legend>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="firstName">First Name <span class="req">*</span></label>
+                    <input id="firstName" type="text" formControlName="firstName"
+                           placeholder="Jane"
+                           [ngClass]="{ 'input--error': fieldInvalid('firstName') }"
+                           autocomplete="given-name" />
+                    @if (fieldInvalid('firstName')) {
+                      <span class="error-msg">
+                        @if (f['firstName'].errors?.['required']) { First name is required. }
+                        @else if (f['firstName'].errors?.['minlength']) { Minimum 3 characters. }
+                      </span>
+                    }
+                  </div>
+
+                  <div class="field">
+                    <label for="lastName">Last Name <span class="req">*</span></label>
+                    <input id="lastName" type="text" formControlName="lastName"
+                           placeholder="Smith"
+                           [ngClass]="{ 'input--error': fieldInvalid('lastName') }"
+                           autocomplete="family-name" />
+                    @if (fieldInvalid('lastName')) {
+                      <span class="error-msg">
+                        @if (f['lastName'].errors?.['required']) { Last name is required. }
+                        @else if (f['lastName'].errors?.['minlength']) { Minimum 3 characters. }
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="email">Email Address <span class="req">*</span></label>
+                    <input id="email" type="email" formControlName="email"
+                           placeholder="jane@example.com"
+                           [ngClass]="{ 'input--error': fieldInvalid('email') }"
+                           autocomplete="email" />
+                    @if (fieldInvalid('email')) {
+                      <span class="error-msg">
+                        @if (f['email'].errors?.['required']) { Email is required. }
+                        @else if (f['email'].errors?.['email']) { Enter a valid email address. }
+                      </span>
+                    }
+                  </div>
+
+                  <div class="field">
+                    <label for="phone">Phone Number <span class="req">*</span></label>
+                    <input id="phone" type="tel" formControlName="phone"
+                           placeholder="+1234567890"
+                           [ngClass]="{ 'input--error': fieldInvalid('phone') }"
+                           autocomplete="tel" />
+                    @if (fieldInvalid('phone')) {
+                      <span class="error-msg">
+                        @if (f['phone'].errors?.['required']) { Phone number is required. }
+                        @else if (f['phone'].errors?.['pattern']) { Enter a valid phone number (9–15 digits). }
+                      </span>
+                    }
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Tour details -->
+              <fieldset>
+                <legend>Tour Details</legend>
+
+                <div class="field">
+                  <label for="numberOfPeople">Number of People <span class="req">*</span></label>
+                  <input id="numberOfPeople" type="number" formControlName="numberOfPeople"
+                         [min]="1" [max]="tour.availableSpots"
+                         [ngClass]="{ 'input--error': fieldInvalid('numberOfPeople') }" />
+                  <span class="field-hint">{{ tour.availableSpots }} spot(s) remaining</span>
+                  @if (fieldInvalid('numberOfPeople')) {
+                    <span class="error-msg">
+                      @if (f['numberOfPeople'].errors?.['required']) { This field is required. }
+                      @else if (f['numberOfPeople'].errors?.['min']) { At least 1 person required. }
+                      @else if (f['numberOfPeople'].errors?.['exceedsAvailable']) {
+                        Exceeds available spots ({{ tour.availableSpots }}).
+                      }
+                    </span>
+                  }
+                </div>
+
+                <div class="field">
+                  <label for="specialRequests">Special Requests <span class="optional">(optional)</span></label>
+                  <textarea id="specialRequests" formControlName="specialRequests"
+                            rows="4"
+                            placeholder="Dietary requirements, accessibility needs, special occasions…"></textarea>
+                </div>
+              </fieldset>
+
+              <button type="submit" class="submit-btn" [disabled]="submitted && form.invalid">
+                Confirm Booking &bull; ${{ totalPrice | number:'1.0-0' }}
+              </button>
+              <p class="submit-note">By confirming you agree to our cancellation policy.</p>
+            </form>
+          </div>
+        </div>
+
+        <!-- ── Sidebar ── -->
+        <aside class="sidebar-col">
+          <div class="summary-card">
+            <img [src]="tour.imageUrl" [alt]="tour.title" class="summary-img" />
+            <div class="summary-body">
+              <p class="summary-category">{{ tour.category }}</p>
+              <h3>{{ tour.title }}</h3>
+              <p class="summary-location">{{ tour.destination }}, {{ tour.country }}</p>
+
+              <dl class="summary-details">
+                <dt>Departure</dt><dd>{{ tour.startDate | date:'MMM d, y' }}</dd>
+                <dt>Return</dt><dd>{{ tour.endDate | date:'MMM d, y' }}</dd>
+                <dt>Duration</dt><dd>{{ tour.durationDays }} days</dd>
+              </dl>
+
+              <div class="price-breakdown">
+                <div class="price-line">
+                  <span>${{ tour.pricePerPerson }} &times; {{ form.get('numberOfPeople')?.value || 1 }} person(s)</span>
+                  <span>${{ totalPrice | number:'1.0-0' }}</span>
+                </div>
+              </div>
+
+              <div class="total-line">
+                <span>Total Due</span>
+                <span class="total-amount">${{ totalPrice | number:'1.0-0' }}</span>
+              </div>
+
+              <p class="summary-note">You won't be charged until your trip begins.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="not-found">
+    <h2>Tour not found</h2>
+    <a routerLink="/tours" class="back-link-plain">← Back to all tours</a>
+  </div>
+}
